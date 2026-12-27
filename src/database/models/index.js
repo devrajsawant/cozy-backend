@@ -1,9 +1,13 @@
 import User from "./user.js";
 import Role from "./roles.js";
-import Category from "./category.js"
+import Category from "./category.js";
 import Product from "./product.js";
 import ProductImage from "./productImage.js";
 import ProductVariant from "./productVariant.js";
+import Cart from "./cart.js";
+import CartItem from "./cartItem.js";
+import Wishlist from "./wishlist.js";
+import WishlistItem from "./wishlistItem.js";
 
 User.belongsTo(Role, {
   foreignKey: "role_id",
@@ -69,10 +73,82 @@ ProductImage.belongsTo(ProductVariant, {
   as: "variant",
 });
 
+// User - Cart
+User.hasOne(Cart, {
+  foreignKey: "userId",
+  as: "cart",
+});
+
+Cart.belongsTo(User, {
+  foreignKey: "userId",
+  as: "user",
+});
+
+// Cart - CartItem
+Cart.hasMany(CartItem, {
+  foreignKey: "cartId",
+  as: "items",
+  onDelete: "CASCADE",
+});
+
+CartItem.belongsTo(Cart, {
+  foreignKey: "cartId",
+  as: "cart",
+});
+
+// ProductVariant - CartItem
+ProductVariant.hasMany(CartItem, {
+  foreignKey: "productVariantId",
+  as: "cartItems",
+});
+
+CartItem.belongsTo(ProductVariant, {
+  foreignKey: "productVariantId",
+  as: "productVariant",
+});
+
+// User - Wishlist
+User.hasOne(Wishlist, {
+  foreignKey: "userId",
+  as: "wishlist",
+});
+
+Wishlist.belongsTo(User, {
+  foreignKey: "userId",
+  as: "user",
+});
+
+// Wishlist - WishlistItem
+Wishlist.hasMany(WishlistItem, {
+  foreignKey: "wishlistId",
+  as: "items",
+  onDelete: "CASCADE",
+});
+
+WishlistItem.belongsTo(Wishlist, {
+  foreignKey: "wishlistId",
+  as: "wishlist",
+});
+
+// Product - WishlistItem
+Product.hasMany(WishlistItem, {
+  foreignKey: "productId",
+  as: "wishlistItems",
+});
+
+WishlistItem.belongsTo(Product, {
+  foreignKey: "productId",
+  as: "product",
+});
+
 const models = {
   User,
   Role,
-  Category
+  Category,
+  Cart,
+  CartItem,
+  Wishlist,
+  WishlistItem,
 };
 
 export default models;

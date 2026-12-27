@@ -9,6 +9,8 @@ import productVariantRoutes from "./modules/productVariant/productVariant.route.
 import productImageRoutes from "./modules/productImage/productImage.route.js"
 import publicProductRoutes from "./modules/product/publicProduct.route.js"
 import publicCategoriesRoutes from "./modules/categories/publicCategories.route.js"
+import cartRoutes from "./modules/cart/cart.route.js"
+import wishlistRoutes from "./modules/wishlist/wishlist.route.js"
 
 const app = express();
 
@@ -28,6 +30,8 @@ app.use("/products/v1", productImageRoutes);
 // public routes
 app.use("/public/products/v1", publicProductRoutes);
 app.use("/public/categories/v1", publicCategoriesRoutes);
+app.use("/public/cart", cartRoutes);
+app.use("/public/wishlist", wishlistRoutes);
 
 app.get("/", (req, res) => {
   res.send("Cozy API is running!");
