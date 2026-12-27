@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import authRoutes from "./modules/auth/auth.routes.js";
 import userRoutes from "./modules/users/users.route.js";
 import adminRoutes from "./modules/admin/admin.route.js";
@@ -11,6 +12,7 @@ import publicCategoriesRoutes from "./modules/categories/publicCategories.route.
 
 const app = express();
 
+app.use(cors({ origin: "http://localhost:3000" }));
 app.use(express.json());
 
 app.use("/auth/v1", authRoutes);
