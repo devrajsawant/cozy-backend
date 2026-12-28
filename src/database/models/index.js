@@ -9,6 +9,8 @@ import CartItem from "./cartItem.js";
 import Wishlist from "./wishlist.js";
 import WishlistItem from "./wishlistItem.js";
 import Address from "./address.js";
+import Order from "./order.js";
+import OrderItem from "./orderItem.js";
 
 User.belongsTo(Role, {
   foreignKey: "role_id",
@@ -154,6 +156,62 @@ Address.belongsTo(User, {
   as: "user",
 });
 
+// User - Order
+User.hasMany(Order, {
+  foreignKey: "userId",
+  as: "orders",
+});
+
+Order.belongsTo(User, {
+  foreignKey: "userId",
+  as: "user",
+});
+
+// Address - Order
+Address.hasMany(Order, {
+  foreignKey: "addressId",
+  as: "orders",
+});
+
+Order.belongsTo(Address, {
+  foreignKey: "addressId",
+  as: "address",
+});
+
+// Order - OrderItem
+Order.hasMany(OrderItem, {
+  foreignKey: "orderId",
+  as: "items",
+  onDelete: "CASCADE",
+});
+
+OrderItem.belongsTo(Order, {
+  foreignKey: "orderId",
+  as: "order",
+});
+
+// Product - OrderItem
+Product.hasMany(OrderItem, {
+  foreignKey: "productId",
+  as: "orderItems",
+});
+
+OrderItem.belongsTo(Product, {
+  foreignKey: "productId",
+  as: "product",
+});
+
+// ProductVariant - OrderItem
+ProductVariant.hasMany(OrderItem, {
+  foreignKey: "productVariantId",
+  as: "orderItems",
+});
+
+OrderItem.belongsTo(ProductVariant, {
+  foreignKey: "productVariantId",
+  as: "productVariant",
+});
+
 const models = {
   User,
   Role,
@@ -163,6 +221,8 @@ const models = {
   Wishlist,
   WishlistItem,
   Address,
+  Order,
+  OrderItem,
 };
 
 export default models;

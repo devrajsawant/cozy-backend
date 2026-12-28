@@ -12,6 +12,8 @@ import publicCategoriesRoutes from "./modules/categories/publicCategories.route.
 import cartRoutes from "./modules/cart/cart.route.js"
 import wishlistRoutes from "./modules/wishlist/wishlist.route.js"
 import addressRoutes from "./modules/address/address.route.js"
+import orderRoutes from "./modules/order/order.route.js"
+import adminOrderRoutes from "./modules/order/adminOrder.route.js"
 
 const app = express();
 
@@ -27,6 +29,7 @@ app.use("/categories/v1", categoryRoutes);
 app.use("/products/v1", productRoutes);
 app.use("/products/v1", productVariantRoutes);
 app.use("/products/v1", productImageRoutes);
+app.use("/orders/v1", adminOrderRoutes);
 
 // public routes
 app.use("/public/products/v1", publicProductRoutes);
@@ -34,6 +37,7 @@ app.use("/public/categories/v1", publicCategoriesRoutes);
 app.use("/public/cart", cartRoutes);
 app.use("/public/wishlist", wishlistRoutes);
 app.use("/public/address", addressRoutes);
+app.use("/public/orders", orderRoutes);
 
 app.get("/", (req, res) => {
   res.send("Cozy API is running!");
