@@ -8,6 +8,7 @@ import Cart from "./cart.js";
 import CartItem from "./cartItem.js";
 import Wishlist from "./wishlist.js";
 import WishlistItem from "./wishlistItem.js";
+import Address from "./address.js";
 
 User.belongsTo(Role, {
   foreignKey: "role_id",
@@ -141,6 +142,18 @@ WishlistItem.belongsTo(Product, {
   as: "product",
 });
 
+// User - Address
+User.hasMany(Address, {
+  foreignKey: "userId",
+  as: "addresses",
+  onDelete: "CASCADE",
+});
+
+Address.belongsTo(User, {
+  foreignKey: "userId",
+  as: "user",
+});
+
 const models = {
   User,
   Role,
@@ -149,6 +162,7 @@ const models = {
   CartItem,
   Wishlist,
   WishlistItem,
+  Address,
 };
 
 export default models;
