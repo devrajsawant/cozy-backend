@@ -4,7 +4,8 @@ import {
   customerRegisterService,
   customerLoginService,
   createAdminService,
-  refreshTokenService
+  refreshTokenService,
+  logoutService
 } from "./auth.service.js";
 
 const refreshCookieOptions = {
@@ -139,6 +140,29 @@ export const refreshTokens = async (req, res) => {
       maxAge: undefined,
     });
 
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    });
+  }
+};
+
+export const logout = async (req, res) => {
+  try {
+    const refreshToken = req.cookies?.refreshToken;
+
+    await logoutService(refreshToken);
+
+    res.clearCookie("refreshToken", {
+      ...refreshCookieOptions,
+      maxAge: undefined,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Logged out successfully",
+    });
+  } catch (error) {
     return res.status(error.statusCode || 500).json({
       success: false,
       message: error.message || "Internal server error",

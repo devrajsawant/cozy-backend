@@ -10,6 +10,7 @@ import {
 } from "../../utils/token.js";
 
 const SALT_ROUNDS = 12;
+const REFRESH_TOKEN_TTL = 7 * 24 * 60 * 60 * 1000;
 
 // Common login logic
 const loginService = async (credentials, expectedRole) => {
@@ -85,7 +86,6 @@ const loginService = async (credentials, expectedRole) => {
   };
 };
 
-// Customer registration
 export const customerRegisterService = async (data) => {
   const { first_name, last_name, email, phone, password } = data;
 
@@ -211,8 +211,6 @@ export const createAdminService = async (adminData) => {
   };
 };
 
-const REFRESH_TOKEN_TTL = 7 * 24 * 60 * 60 * 1000;
-
 export const refreshTokenService = async (refreshToken) => {
   if (!refreshToken) {
     const error = new Error("Refresh token is required");
@@ -275,7 +273,23 @@ export const refreshTokenService = async (refreshToken) => {
   return result;
 };
 
-// Login services
+export const logoutService = async (refreshToken) => {
+  if (!refreshToken) return;
+
+  await UserSession.update(
+    {
+      revoked_at: new Date(),
+    },
+    {
+      where: {
+        refresh_token_hash: hashRefreshToken(refreshToken),
+        revoked_at: null,
+      },
+    },
+  );
+};
+
+
 export const customerLoginService = (credentials) =>
   loginService(credentials, "customer");
 

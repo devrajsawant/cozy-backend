@@ -6,7 +6,8 @@ import {
   customerLogin,
   getMe,
   createAdmin,
-  refreshTokens
+  refreshTokens,
+  logout
 } from "./auth.controller.js";
 import authenticate from "../auth/auth.middleware.js";
 import authorize from "../auth/authorization.middleware.js";
@@ -22,6 +23,8 @@ router.post("/customer/login", customerLogin);
 router.post("/admin/login", adminLogin);
 
 router.post("/refresh", refreshTokens);
+
+router.post("/logout", logout);
 
 // Super Admin
 router.post("/superadmin/login", superAdminLogin);
