@@ -4,7 +4,16 @@ import {
   customerRegisterService,
   customerLoginService,
   createAdminService,
+  refreshTokenService
 } from "./auth.service.js";
+
+const refreshCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  path: "/auth/v1",
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+};
 
 export const adminLogin = async (req, res) => {
   try {
@@ -61,10 +70,15 @@ export const customerLogin = async (req, res) => {
   try {
     const result = await customerLoginService(req.body);
 
+    res.cookie("refreshToken", result.refreshToken, refreshCookieOptions);
+
     return res.status(200).json({
       success: true,
       message: "Customer login successful",
-      data: result,
+      data: {
+        accessToken: result.accessToken,
+        user: result.user,
+      },
     });
   } catch (error) {
     return res.status(error.statusCode || 500).json({
@@ -101,5 +115,33 @@ export const createAdmin = async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+};
+
+export const refreshTokens = async (req, res) => {
+  try {
+    const refreshToken = req.cookies?.refreshToken;
+
+    const result = await refreshTokenService(refreshToken);
+
+    res.cookie("refreshToken", result.refreshToken, refreshCookieOptions);
+
+    return res.status(200).json({
+      success: true,
+      message: "Token refreshed successfully",
+      data: {
+        accessToken: result.accessToken,
+      },
+    });
+  } catch (error) {
+    res.clearCookie("refreshToken", {
+      ...refreshCookieOptions,
+      maxAge: undefined,
+    });
+
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    });
   }
 };

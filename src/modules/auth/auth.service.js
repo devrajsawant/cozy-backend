@@ -1,6 +1,13 @@
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import sequelize from "../../config/db.js";
 import { User, Role } from "../../database/models/index.js";
+import UserSession from "../../database/models/userSession.js";
+
+import {
+  generateAccessToken,
+  generateRefreshToken,
+  hashRefreshToken,
+} from "../../utils/token.js";
 
 const SALT_ROUNDS = 12;
 
@@ -47,21 +54,25 @@ const loginService = async (credentials, expectedRole) => {
     throw new Error("JWT secret is not configured");
   }
 
-  const token = jwt.sign(
-    {
-      sub: user.id,
-      role: user.role.name,
-    },
-    process.env.JWT_ACCESS_SECRET,
-    {
-      expiresIn: process.env.JWT_ACCESS_EXPIRES_IN || "15m",
-    },
-  );
+  const accessToken = generateAccessToken(user);
+
+  const refreshToken = generateRefreshToken();
+
+  const refreshTokenHash = hashRefreshToken(refreshToken);
+
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+  await UserSession.create({
+    user_id: user.id,
+    refresh_token_hash: refreshTokenHash,
+    expires_at: expiresAt,
+  });
 
   await user.update({ last_login_at: new Date() });
 
   return {
-    token,
+    accessToken,
+    refreshToken,
     user: {
       id: user.id,
       first_name: user.first_name,
@@ -198,6 +209,70 @@ export const createAdminService = async (adminData) => {
     role: "admin",
     status: admin.status,
   };
+};
+
+const REFRESH_TOKEN_TTL = 7 * 24 * 60 * 60 * 1000;
+
+export const refreshTokenService = async (refreshToken) => {
+  if (!refreshToken) {
+    const error = new Error("Refresh token is required");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const result = await sequelize.transaction(async (transaction) => {
+    const session = await UserSession.findOne({
+      where: {
+        refresh_token_hash: hashRefreshToken(refreshToken),
+        revoked_at: null,
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!session || new Date(session.expires_at) <= new Date()) {
+      const error = new Error("Invalid or expired refresh token");
+      error.statusCode = 401;
+      throw error;
+    }
+
+    const user = await User.findByPk(session.user_id, {
+      include: [{ model: Role, as: "role" }],
+      transaction,
+    });
+
+    if (
+      !user ||
+      user.status === "blocked" ||
+      (user.role?.name !== "customer" && user.status !== "active")
+    ) {
+      session.revoked_at = new Date();
+      await session.save({ transaction });
+
+      return { invalid: true };
+    }
+
+    const newAccessToken = generateAccessToken(user);
+    const newRefreshToken = generateRefreshToken();
+
+    session.refresh_token_hash = hashRefreshToken(newRefreshToken);
+    session.expires_at = new Date(Date.now() + REFRESH_TOKEN_TTL);
+
+    await session.save({ transaction });
+
+    return {
+      accessToken: newAccessToken,
+      refreshToken: newRefreshToken,
+    };
+  });
+
+  if (result.invalid) {
+    const error = new Error("User account is inactive");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  return result;
 };
 
 // Login services

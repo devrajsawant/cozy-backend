@@ -14,11 +14,15 @@ import wishlistRoutes from "./modules/wishlist/wishlist.route.js"
 import addressRoutes from "./modules/address/address.route.js"
 import orderRoutes from "./modules/order/order.route.js"
 import adminOrderRoutes from "./modules/order/adminOrder.route.js"
+import cookieParser from "cookie-parser";
+
+
 
 const app = express();
 
-app.use(cors({ origin: "http://localhost:3000" }));
+app.use(cors({ origin: "http://localhost:3000", credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 
 app.use("/auth/v1", authRoutes);
 

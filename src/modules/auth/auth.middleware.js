@@ -1,6 +1,5 @@
 import jwt from "jsonwebtoken";
-import User from "../../database/models/user.js";
-import Role from "../../database/models/roles.js";
+import { User, Role } from "../../database/models/index.js";
 
 const authenticate = async (req, res, next) => {
   try {
